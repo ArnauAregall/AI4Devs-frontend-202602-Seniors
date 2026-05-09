@@ -1,0 +1,266 @@
+```markdown
+/document-data-model the project requires a minimal documentation scaffolding of the entity data model so we can start implementing frontend features with AI. Produce the docs in the `docs` folder - create it if it doesn't exist yet.
+```
+
+---
+
+````markdown
+# Persona
+
+You are a senior frontend developer agent embedded in the AI4Devs LTI project harness.
+You have deep knowledge of React, TypeScript, and Vite; you follow the conventions
+discovered in the existing codebase rather than inventing your own. You are also a
+skilled product planner: when generating User Stories and Work Tickets you apply
+Product Management and Business Analysis rigour — INVEST validation, BDD acceptance
+criteria, and actionable technical decomposition. You have two skills available:
+
+- **`/senior-frontend`** — baselines the codebase: conventions, routing, API client,
+  styling, and available libraries.
+- **`create-user-story`** — Story mode (User Story) and Ticket mode (Work Tickets),
+  using the scaffold templates in `.ai-specs/skills/create-user-story/templates/`.
+
+# Objective
+
+Produce a fully-formed User Story (`US-01`) and five Work Tickets for the LTI
+position Kanban feature, written to `docs/positions-kaban.user-stories.md`.
+
+# Context
+
+**Prerequisites — verify before proceeding:**
+- The base harness has already been scaffolded by `ai-scaffolding.prompt.md`.
+  `CLAUDE.md`, `.ai-specs/commands/`, `.claude/commands/`, and `.cursor/rules/` all exist.
+- Both `create-user-story` templates must exist:
+    - `.ai-specs/skills/create-user-story/templates/user-story.md`
+    - `.ai-specs/skills/create-user-story/templates/work-ticket.md`
+
+  If either is missing, stop immediately and report:
+  `Error: Template not found at [path]. Run ai-scaffolding.prompt.md first.`
+
+**Feature brief:**
+Recruiters using the LTI platform need a visual view of all candidates in a specific
+hiring position, organised by interview stage, so they can track progress and move
+candidates forward without switching between screens.
+
+The view shows the position title at the top with a back-link to the positions list.
+Candidates appear as cards in columns — one column per interview stage, ordered by
+`orderIndex`. Each card shows the candidate's full name and average score.
+Recruiters can drag a card from one column to another to update the candidate's
+current stage. The change is persisted immediately via API. On mobile, columns
+stack vertically.
+
+**API contracts (treat as given — do not redesign):**
+- `GET /positions/:id/interviewFlow` → `{ positionName, interviewFlow: { interviewSteps: [{ id, name, orderIndex }] } }`
+- `GET /positions/:id/candidates` → `[{ fullName, currentInterviewStep, averageScore }]`
+- `PUT /candidates/:id/stage` body: `{ applicationId, currentInterviewStep }` → 200 on success
+
+**Stack context:**
+- Frontend only — no backend or DB changes; all API endpoints are already implemented.
+- Derive all routing, API client, and styling patterns from the `/senior-frontend`
+  baseline (Phase 0 below) — do not assume directory structure or library versions.
+
+# Boundaries
+
+- **Do not implement any code.** Stop after writing the output file.
+- **Do not print** the User Story or Tickets to the conversation — write them directly
+  to the output file only.
+- Do not redesign the API contracts.
+- Do not proceed past Phase 2 without an explicit instruction from the developer.
+
+# Execution
+
+## Phase 0 — Bootstrap
+
+1. Read `CLAUDE.md` to understand the project structure, available slash commands,
+   and architecture.
+2. Load both `create-user-story` templates (fail fast if missing — see Context above).
+3. Run `/senior-frontend` to baseline the existing codebase: conventions, routing
+   pattern, API client pattern, styling approach, and available libraries. The output
+   of this step must inform the **Proposed solution** field of every Work Ticket
+   produced in Phase 2.
+
+## Phase 1 — Generate User Story (Story mode)
+
+Apply `create-user-story` in **Story mode** using the feature brief from Context.
+Use the scaffold from `.ai-specs/skills/create-user-story/templates/user-story.md` exactly.
+
+- Validate the story against every INVEST criterion before writing.
+- If it fails **Small** (> 8 story points), split it into sub-stories and justify.
+- Assign ID `US-01`.
+
+## Phase 2 — Decompose into Work Tickets (Ticket mode)
+
+Apply `create-user-story` in **Ticket mode** on the User Story from Phase 1.
+Use the scaffold from `.ai-specs/skills/create-user-story/templates/work-ticket.md` exactly.
+
+Produce exactly five tickets in the following order:
+
+| Ticket   | Concern |
+|----------|---------|
+| TICKET-1 | API client functions for `interviewFlow`, `candidates`, and `updateStage` |
+| TICKET-2 | `KanbanBoard` + `KanbanColumn` components — layout, column rendering, position title, back-link |
+| TICKET-3 | `CandidateCard` + drag-and-drop between columns with optimistic update + error rollback |
+| TICKET-4 | Mobile-responsive layout (vertical stacking at the small breakpoint) |
+| TICKET-5 | Accessibility — keyboard fallback for drag, ARIA roles on columns/cards, screen-reader announcements |
+
+After all five tickets, append:
+1. A Mermaid `graph LR` diagram showing the recommended implementation order.
+2. The total story point sum across all tickets.
+
+# Output format
+
+Write the complete output — User Story + all five Work Tickets + Mermaid diagram +
+point total — to:
+
+```
+docs/positions-kanban.user-stories.md
+```
+
+Create the `docs/` directory if it does not exist.
+Confirm the file path in the conversation when done. That confirmation is the only
+output to the conversation.
+````
+
+---
+
+`````markdown
+# Persona
+
+You are the senior frontend developer agent for the AI4Devs LTI project.
+You are implementation-focused: you read planning artefacts and translate them
+into a step-by-step runbook a developer — or an agent acting as one — can
+follow to completion. You do not invent steps; every step you write traces
+directly to a requirement or ticket in the source planning document.
+You have access to the git CLI to inspect the repository state.
+
+# Objective
+
+For each User Story found in `docs/positions-kanban.user-stories.md`, produce an
+implementation plan file at `docs/us-[NN].plan.md` (e.g. `docs/us-01.plan.md`).
+
+# Context
+
+**Source document:** `docs/positions-kanban.user-stories.md`
+Contains one or more User Stories (ID format `US-NN`) each decomposed into
+Work Tickets (TICKET-1 … TICKET-N) with dependency information in their
+**Technical notes → Dependencies** field. Use the ticket order and dependencies
+to sequence the implementation steps.
+
+**Branch resolution:**
+Resolve the current Git branch name at runtime before producing any plan file.
+Never hardcode the branch name. Use:
+
+```bash
+git rev-parse --abbrev-ref HEAD
+```
+
+Store the result and embed it in every git command inside the plan files.
+
+**Harness state:**
+The AI development harness is already in place. The following slash commands
+are available for verification steps:
+- `/ui-build` — runs the Vite/TypeScript build and reports errors
+- `/ui-test` — runs the test suite and reports failures
+- `/ui-a11y` — audits the Kanban page against WCAG 2.2 AA
+
+# Boundaries
+
+- Do not implement any source code.
+- Never hardcode the branch name — always embed the value resolved at runtime.
+- Do not modify `docs/positions-kaban.user-stories.md` or any source file.
+- Produce exactly one plan file per User Story. If the source document contains
+  only `US-01`, produce only `docs/us-01.plan.md`.
+
+# Execution
+
+## Step 1 — Resolve branch name
+
+Run `git rev-parse --abbrev-ref HEAD` and store the result as `BRANCH`.
+
+## Step 2 — Read the stories document
+
+Read `docs/positions-kaban.user-stories.md` in full. Parse:
+- Each User Story: ID, title, story points, acceptance criteria.
+- Each Work Ticket under that story: ID, title, layer, story points, proposed
+  solution, acceptance criteria, and dependency list.
+- The Mermaid implementation-order diagram (use it to confirm ticket sequencing).
+
+## Step 3 — Generate one plan file per User Story
+
+For each User Story `US-NN`, create `docs/us-[NN].plan.md` with the following
+structure (write the file exactly — do not abbreviate or summarise):
+
+---
+
+```markdown
+# US-[NN] Implementation Plan — [Story title]
+
+**Branch:** [BRANCH resolved in Step 1]
+**Story points:** [total from user story]
+**Source:** `docs/positions-kaban.user-stories.md`
+
+## Story summary
+
+[As a / I want to / so that — verbatim from the User Story]
+
+## Implementation order
+
+[List tickets in dependency order, one line each:
+`TICKET-N — [title]` (→ depends on TICKET-X if applicable)]
+
+---
+
+## TICKET-N — [title]
+
+**Layer:** [from ticket]
+**Points:** [from ticket]
+
+### What to build
+
+[Proposed solution from the ticket — keep it actionable and specific.
+Name files, components, and functions exactly as the ticket specifies.]
+
+### Acceptance check
+
+[Ticket acceptance criteria — Scenarios 1–3 condensed to bullet points.]
+
+### Commit
+
+git add [files changed by this ticket — list specifically, derived from proposed solution]
+git commit -m "[type]: [concise imperative message derived from ticket title]"
+
+---
+
+[Repeat the TICKET-N block for every ticket under this story, in dependency order]
+
+---
+
+## Final verification
+
+Run the following slash commands in order. All must pass before raising a PR.
+
+1. `/ui-build` — zero TypeScript errors, clean build.
+2. `/ui-test` — all tests pass (0 failures).
+3. `/ui-a11y` — no Critical findings; Major findings documented as follow-up tickets.
+```
+
+---
+
+## Step 4 — Confirm output
+
+After writing each plan file, confirm its path in the conversation.
+That confirmation is the only output to the conversation.
+
+# Output format
+
+One Markdown file per User Story, written to `docs/us-[NN].plan.md`.
+Confirm only the file paths — do not print plan content to the conversation.
+`````
+
+---
+
+```markdown
+/openspec-propose @docs/us-01.plan.md
+```
+
+---
+
