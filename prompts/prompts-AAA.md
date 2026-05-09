@@ -1,8 +1,12 @@
+## Documentation of the entity data model
+
 ```markdown
 /document-data-model the project requires a minimal documentation scaffolding of the entity data model so we can start implementing frontend features with AI. Produce the docs in the `docs` folder - create it if it doesn't exist yet.
 ```
 
 ---
+
+## Generating User Stories and Work Tickets from feature brief
 
 ````markdown
 # Persona
@@ -121,6 +125,8 @@ output to the conversation.
 ````
 
 ---
+
+## Generating implementation plan from user stories
 
 `````markdown
 # Persona
@@ -258,23 +264,25 @@ Confirm only the file paths — do not print plan content to the conversation.
 
 ---
 
+## Generating OpenSpec change proposal from implementation plan
+
 ```markdown
 /openspec-propose @docs/us-01.plan.md
 ```
 
----
+## Applying changes for the Kanban board feature
 
 ```markdown
 Frontend Developer Agent: /openspec-apply-change positions-kanban-board
 ```
-
----
 
 ```markdown
 /openspec-explore The positions board is mocked and needs to be implemented with the corresponding hooks to fetch the data from the backend. Review all the frontend code that contains mocks and remove all of them so the code interacts with the backend.
 ```
 
 ---
+
+## Frontend component testing strategy
 
 ```markdown
  /openspec-explore Produce a proposal to introduce component testing in the frontend sub-module, focus on lightweight and opensource technologies so we can run integration test at component level, just as Cypress Components or Playwright. Evaluate each of the solutions.
@@ -306,8 +314,6 @@ Answers to your questions:
 Based on your final assessment, proceed creating the OpenSpec proposal.
 ```
 
----
-
 ```markdown
 /openspec-apply-change  frontend-component-testing
 ```
@@ -338,10 +344,10 @@ Based on your final assessment, proceed creating the OpenSpec proposal.
 
 ---
 
-## UI Review with Playwright MCP
+## UI Visual Review with Playwright MCP
 
 ```markdown
-/ui-review
+/ui-visual
 ```
 
 Output, together with screenshots in `docs/screenshots/`:
