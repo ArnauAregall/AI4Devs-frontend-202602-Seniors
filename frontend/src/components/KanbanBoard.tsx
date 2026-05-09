@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Container, Row, Spinner, Alert, Toast, ToastContainer } from 'react-bootstrap';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
 import {
@@ -13,6 +13,7 @@ import KanbanColumn from './KanbanColumn';
 
 const KanbanBoard: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const positionId = Number(id);
 
   const [positionName, setPositionName] = useState<string>('');
@@ -24,7 +25,15 @@ const KanbanBoard: React.FC = () => {
   const [showToast, setShowToast] = useState<boolean>(false);
   const [announcement, setAnnouncement] = useState<string>('');
 
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const announcementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
+    if (!id || isNaN(positionId)) {
+      navigate('/positions');
+      return;
+    }
+
     const fetchData = async () => {
       setLoading(true);
       setError(null);
@@ -48,7 +57,18 @@ const KanbanBoard: React.FC = () => {
     };
 
     fetchData();
-  }, [positionId]);
+
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (announcementTimerRef.current) clearTimeout(announcementTimerRef.current);
+    };
+  }, [positionId, id, navigate]);
+
+  const announce = (message: string) => {
+    setAnnouncement(message);
+    if (announcementTimerRef.current) clearTimeout(announcementTimerRef.current);
+    announcementTimerRef.current = setTimeout(() => setAnnouncement(''), 1500);
+  };
 
   const getCandidatesForStep = (step: InterviewStep): Candidate[] =>
     candidates.filter((c) => c.currentInterviewStep === step.name);
@@ -76,22 +96,19 @@ const KanbanBoard: React.FC = () => {
       )
     );
 
-    setAnnouncement(`${candidate.fullName} moved to ${targetStep.name}`);
+    announce(`${candidate.fullName} moved to ${targetStep.name}`);
 
     try {
       await updateCandidateStage(candidate.id, candidate.applicationId, targetStep.id);
     } catch {
       // Rollback on failure
       setCandidates(snapshot);
-      setAnnouncement(
-        `Move failed. ${candidate.fullName} returned to ${candidate.currentInterviewStep}`
-      );
-      setToastMessage(
-        `Failed to move ${candidate.fullName}. Please try again.`
-      );
+      announce(`Move failed. ${candidate.fullName} returned to ${candidate.currentInterviewStep}`);
+      setToastMessage(`Failed to move ${candidate.fullName}. Please try again.`);
       setShowToast(true);
 
-      setTimeout(() => setShowToast(false), 4000);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => setShowToast(false), 4000);
     }
   };
 

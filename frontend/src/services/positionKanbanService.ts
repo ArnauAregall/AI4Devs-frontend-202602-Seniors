@@ -1,6 +1,5 @@
 import axios from 'axios';
-
-const BASE_URL = 'http://localhost:3010';
+import API_BASE_URL from '../config';
 
 export interface InterviewStep {
   id: number;
@@ -29,14 +28,14 @@ export interface Candidate {
 
 export const getInterviewFlow = async (positionId: number): Promise<InterviewFlowResponse> => {
   const response = await axios.get<{ interviewFlow: InterviewFlowResponse }>(
-    `${BASE_URL}/position/${positionId}/interviewflow`
+    `${API_BASE_URL}/position/${positionId}/interviewflow`
   );
   return response.data.interviewFlow;
 };
 
 export const getCandidates = async (positionId: number): Promise<Candidate[]> => {
   const response = await axios.get<Candidate[]>(
-    `${BASE_URL}/position/${positionId}/candidates`
+    `${API_BASE_URL}/position/${positionId}/candidates`
   );
   return response.data;
 };
@@ -46,7 +45,7 @@ export const updateCandidateStage = async (
   applicationId: number,
   currentInterviewStep: number
 ): Promise<void> => {
-  await axios.put(`${BASE_URL}/candidates/${candidateId}/stage`, {
+  await axios.put(`${API_BASE_URL}/candidates/${candidateId}/stage`, {
     applicationId,
     currentInterviewStep,
   });

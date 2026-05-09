@@ -14,10 +14,8 @@ const formatScore = (score: number | null): string => {
 };
 
 const CandidateCard: React.FC<CandidateCardProps> = ({ candidate, index }) => {
-  const scoreLabel =
-    candidate.averageScore && candidate.averageScore > 0
-      ? `score ${candidate.averageScore.toFixed(1)}`
-      : 'not yet scored';
+  const scoreDisplay = formatScore(candidate.averageScore);
+  const scoreLabel = scoreDisplay === '—' ? 'not yet scored' : `score ${scoreDisplay.slice(2)}`;
 
   return (
     <Draggable draggableId={String(candidate.id)} index={index}>
@@ -32,7 +30,7 @@ const CandidateCard: React.FC<CandidateCardProps> = ({ candidate, index }) => {
           <Card className="shadow-sm">
             <Card.Body className="py-2 px-3">
               <div className="fw-semibold">{candidate.fullName}</div>
-              <div className="text-muted small">{formatScore(candidate.averageScore)}</div>
+              <div className="text-muted small">{scoreDisplay}</div>
             </Card.Body>
           </Card>
         </div>

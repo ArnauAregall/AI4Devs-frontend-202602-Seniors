@@ -1,17 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Card, Container, Row, Col, Form, Button, Spinner, Alert } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-
-const BASE_URL = 'http://localhost:3010';
-
-type Position = {
-    id: number;
-    title: string;
-    status: string;
-    applicationDeadline: string | null;
-    location: string;
-};
+import { getPositions, Position } from '../services/positionService';
 
 const STATUS_LABELS: Record<string, { label: string; badge: string }> = {
     Open: { label: 'Abierto', badge: 'bg-warning' },
@@ -41,8 +31,8 @@ const Positions: React.FC = () => {
             setLoading(true);
             setError(null);
             try {
-                const response = await axios.get<Position[]>(`${BASE_URL}/position`);
-                setPositions(response.data);
+                const data = await getPositions();
+                setPositions(data);
             } catch {
                 setError('Error al cargar las posiciones. Por favor, inténtalo de nuevo.');
             } finally {
