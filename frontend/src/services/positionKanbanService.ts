@@ -29,14 +29,14 @@ export interface Candidate {
 
 export const getInterviewFlow = async (positionId: number): Promise<InterviewFlowResponse> => {
   const response = await axios.get<{ interviewFlow: InterviewFlowResponse }>(
-    `${BASE_URL}/positions/${positionId}/interviewFlow`
+    `${BASE_URL}/position/${positionId}/interviewflow`
   );
   return response.data.interviewFlow;
 };
 
 export const getCandidates = async (positionId: number): Promise<Candidate[]> => {
   const response = await axios.get<Candidate[]>(
-    `${BASE_URL}/positions/${positionId}/candidates`
+    `${BASE_URL}/position/${positionId}/candidates`
   );
   return response.data;
 };

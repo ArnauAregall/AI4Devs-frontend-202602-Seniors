@@ -1,70 +1,143 @@
-import React from 'react';
-import { Card, Container, Row, Col, Form, Button } from 'react-bootstrap';
+import React, { useEffect, useState } from 'react';
+import { Card, Container, Row, Col, Form, Button, Spinner, Alert } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+const BASE_URL = 'http://localhost:3010';
 
 type Position = {
+    id: number;
     title: string;
-    manager: string;
-    deadline: string;
-    status: 'Abierto' | 'Contratado' | 'Cerrado' | 'Borrador';
+    status: string;
+    applicationDeadline: string | null;
+    location: string;
 };
 
-const mockPositions: Position[] = [
-    { title: 'Senior Backend Engineer', manager: 'John Doe', deadline: '2024-12-31', status: 'Abierto' },
-    { title: 'Junior Android Engineer', manager: 'Jane Smith', deadline: '2024-11-15', status: 'Contratado' },
-    { title: 'Product Manager', manager: 'Alex Jones', deadline: '2024-07-31', status: 'Borrador' }
-];
+const STATUS_LABELS: Record<string, { label: string; badge: string }> = {
+    Open: { label: 'Abierto', badge: 'bg-warning' },
+    Filled: { label: 'Contratado', badge: 'bg-success' },
+    Closed: { label: 'Cerrado', badge: 'bg-danger' },
+    Draft: { label: 'Borrador', badge: 'bg-secondary' },
+};
+
+const getStatusDisplay = (status: string) =>
+    STATUS_LABELS[status] ?? { label: status, badge: 'bg-secondary' };
+
+const formatDeadline = (deadline: string | null): string => {
+    if (!deadline) return '—';
+    return new Date(deadline).toLocaleDateString('es-ES');
+};
 
 const Positions: React.FC = () => {
+    const navigate = useNavigate();
+    const [positions, setPositions] = useState<Position[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
+    const [titleFilter, setTitleFilter] = useState<string>('');
+    const [statusFilter, setStatusFilter] = useState<string>('');
+
+    useEffect(() => {
+        const fetchPositions = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                const response = await axios.get<Position[]>(`${BASE_URL}/position`);
+                setPositions(response.data);
+            } catch {
+                setError('Error al cargar las posiciones. Por favor, inténtalo de nuevo.');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchPositions();
+    }, []);
+
+    const filtered = positions.filter((p) => {
+        const matchesTitle = p.title.toLowerCase().includes(titleFilter.toLowerCase());
+        const matchesStatus = !statusFilter || p.status === statusFilter;
+        return matchesTitle && matchesStatus;
+    });
+
     return (
         <Container className="mt-5">
             <h2 className="text-center mb-4">Posiciones</h2>
             <Row className="mb-4">
-                <Col md={3}>
-                    <Form.Control type="text" placeholder="Buscar por título" />
+                <Col md={4}>
+                    <Form.Control
+                        type="text"
+                        placeholder="Buscar por título"
+                        value={titleFilter}
+                        onChange={(e) => setTitleFilter(e.target.value)}
+                    />
                 </Col>
-                <Col md={3}>
-                    <Form.Control type="date" placeholder="Buscar por fecha" />
-                </Col>
-                <Col md={3}>
-                    <Form.Control as="select">
+                <Col md={4}>
+                    <Form.Control
+                        as="select"
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                    >
                         <option value="">Estado</option>
-                        <option value="open">Abierto</option>
-                        <option value="filled">Contratado</option>
-                        <option value="closed">Cerrado</option>
-                        <option value="draft">Borrador</option>
-                    </Form.Control>
-                </Col>
-                <Col md={3}>
-                    <Form.Control as="select">
-                        <option value="">Manager</option>
-                        <option value="john_doe">John Doe</option>
-                        <option value="jane_smith">Jane Smith</option>
-                        <option value="alex_jones">Alex Jones</option>
+                        <option value="Open">Abierto</option>
+                        <option value="Filled">Contratado</option>
+                        <option value="Closed">Cerrado</option>
+                        <option value="Draft">Borrador</option>
                     </Form.Control>
                 </Col>
             </Row>
-            <Row>
-                {mockPositions.map((position, index) => (
-                    <Col md={4} key={index} className="mb-4">
-                        <Card className="shadow-sm">
-                            <Card.Body>
-                                <Card.Title>{position.title}</Card.Title>
-                                <Card.Text>
-                                    <strong>Manager:</strong> {position.manager}<br />
-                                    <strong>Deadline:</strong> {position.deadline}
-                                </Card.Text>
-                                <span className={`badge ${position.status === 'Abierto' ? 'bg-warning' : position.status === 'Contratado' ? 'bg-success' : position.status === 'Borrador' ? 'bg-secondary' : 'bg-warning'} text-white`}>
-                                    {position.status}
-                                </span>
-                                <div className="d-flex justify-content-between mt-3">
-                                    <Button variant="primary">Ver proceso</Button>
-                                    <Button variant="secondary">Editar</Button>
-                                </div>
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                ))}
-            </Row>
+
+            {loading && (
+                <div className="text-center mt-5">
+                    <Spinner animation="border" role="status">
+                        <span className="visually-hidden">Cargando...</span>
+                    </Spinner>
+                </div>
+            )}
+
+            {error && <Alert variant="danger">{error}</Alert>}
+
+            {!loading && !error && (
+                <Row>
+                    {filtered.length === 0 ? (
+                        <Col>
+                            <p className="text-muted text-center">No se encontraron posiciones.</p>
+                        </Col>
+                    ) : (
+                        filtered.map((position) => {
+                            const { label, badge } = getStatusDisplay(position.status);
+                            return (
+                                <Col md={4} key={position.id} className="mb-4">
+                                    <Card className="shadow-sm">
+                                        <Card.Body>
+                                            <Card.Title>{position.title}</Card.Title>
+                                            <Card.Text>
+                                                <strong>Ubicación:</strong> {position.location}
+                                                <br />
+                                                <strong>Deadline:</strong>{' '}
+                                                {formatDeadline(position.applicationDeadline)}
+                                            </Card.Text>
+                                            <span className={`badge ${badge} text-white`}>
+                                                {label}
+                                            </span>
+                                            <div className="d-flex justify-content-between mt-3">
+                                                <Button
+                                                    variant="primary"
+                                                    onClick={() =>
+                                                        navigate(`/positions/${position.id}/kanban`)
+                                                    }
+                                                >
+                                                    Ver proceso
+                                                </Button>
+                                                <Button variant="secondary">Editar</Button>
+                                            </div>
+                                        </Card.Body>
+                                    </Card>
+                                </Col>
+                            );
+                        })
+                    )}
+                </Row>
+            )}
         </Container>
     );
 };

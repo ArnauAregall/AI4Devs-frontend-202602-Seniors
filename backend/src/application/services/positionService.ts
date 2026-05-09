@@ -3,6 +3,20 @@ import { Position } from '../../domain/models/Position';
 
 const prisma = new PrismaClient();
 
+export const getAllPositionsService = async () => {
+    const positions = await prisma.position.findMany({
+        select: {
+            id: true,
+            title: true,
+            status: true,
+            applicationDeadline: true,
+            location: true,
+        },
+        orderBy: { id: 'asc' },
+    });
+    return positions;
+};
+
 const calculateAverageScore = (interviews: any[]) => {
     if (interviews.length === 0) return 0;
     const totalScore = interviews.reduce((acc, interview) => acc + (interview.score || 0), 0);
