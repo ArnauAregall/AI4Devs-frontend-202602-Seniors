@@ -45,7 +45,7 @@ export const updateCandidateStage = async (
   applicationId: number,
   currentInterviewStep: number
 ): Promise<void> => {
-  await axios.put(`${API_BASE_URL}/candidates/${candidateId}/stage`, {
+  await axios.put(`${API_BASE_URL}/candidates/${candidateId}`, {
     applicationId,
     currentInterviewStep,
   });

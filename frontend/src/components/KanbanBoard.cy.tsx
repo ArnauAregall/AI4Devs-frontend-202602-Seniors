@@ -74,7 +74,7 @@ describe('KanbanBoard', () => {
 
   it('does NOT call the stage API when the user presses Escape to cancel a drag', () => {
     interceptDefaults();
-    cy.intercept('PUT', '**/candidates/*/stage', cy.spy().as('updateStage'));
+    cy.intercept('PUT', '**/candidates/*', cy.spy().as('updateStage'));
 
     cy.mount(<BoardAtPosition1 />);
     cy.wait('@getFlow');
@@ -93,7 +93,7 @@ describe('KanbanBoard', () => {
 
   it('moves a card optimistically and calls PUT stage on successful drag', () => {
     interceptDefaults();
-    cy.intercept('PUT', '**/candidates/*/stage', { statusCode: 200, body: {} }).as('updateStage');
+    cy.intercept('PUT', '**/candidates/*', { statusCode: 200, body: {} }).as('updateStage');
 
     cy.mount(<BoardAtPosition1 />);
     cy.wait('@getFlow');
@@ -121,7 +121,7 @@ describe('KanbanBoard', () => {
 
   it('rolls back card and shows a Toast when PUT stage fails', () => {
     interceptDefaults();
-    cy.intercept('PUT', '**/candidates/*/stage', { statusCode: 500 }).as('updateStage');
+    cy.intercept('PUT', '**/candidates/*', { statusCode: 500 }).as('updateStage');
 
     cy.mount(<BoardAtPosition1 />);
     cy.wait('@getFlow');

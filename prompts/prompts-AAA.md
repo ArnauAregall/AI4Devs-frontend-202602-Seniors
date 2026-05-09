@@ -311,3 +311,27 @@ Based on your final assessment, proceed creating the OpenSpec proposal.
 ```markdown
 /openspec-apply-change  frontend-component-testing
 ```
+
+---
+
+## Archiving changes
+
+```markdown
+/openspec-archive-change positions-kanban-board
+```
+
+```markdown
+/openspec-archive-change frontend-component-testing
+```
+
+---
+
+## Fixing API endpoint
+
+```markdown
+ /openspec-propose The backend endpoint to update a candidate stage is PUT `${API_BASE_URL}/candidates/${candidateId}` instead of `${API_BASE_URL/candidates/${candidateId}/stage`. The `/stage` suffix was wrong and needs to be fixed across the frontend codebase and across all the OpenSpec specifications.
+```
+
+```markdown
+/openspec-archive-change  fix-candidate-stage-endpoint
+```
