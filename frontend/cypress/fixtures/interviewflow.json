@@ -1,0 +1,32 @@
+{
+  "interviewFlow": {
+    "positionName": "Senior Frontend Developer",
+    "interviewFlow": {
+      "id": 1,
+      "description": "Standard tech hiring process",
+      "interviewSteps": [
+        {
+          "id": 1,
+          "interviewFlowId": 1,
+          "interviewTypeId": 1,
+          "name": "CV Review",
+          "orderIndex": 1
+        },
+        {
+          "id": 2,
+          "interviewFlowId": 1,
+          "interviewTypeId": 2,
+          "name": "Technical Interview",
+          "orderIndex": 2
+        },
+        {
+          "id": 3,
+          "interviewFlowId": 1,
+          "interviewTypeId": 3,
+          "name": "Cultural Fit",
+          "orderIndex": 3
+        }
+      ]
+    }
+  }
+}

@@ -19,12 +19,12 @@ const formatDeadline = (deadline: string | null): string => {
 };
 
 const Positions: React.FC = () => {
-    const navigate = useNavigate();
-    const [positions, setPositions] = useState<Position[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
-    const [titleFilter, setTitleFilter] = useState<string>('');
-    const [statusFilter, setStatusFilter] = useState<string>('');
+    const navigate       = useNavigate();
+    const [positions, setPositions]         = useState<Position[]>([]);
+    const [loading, setLoading]             = useState<boolean>(true);
+    const [error, setError]                 = useState<string | null>(null);
+    const [titleFilter, setTitleFilter]     = useState<string>('');
+    const [statusFilter, setStatusFilter]   = useState<string>('');
 
     useEffect(() => {
         const fetchPositions = async () => {

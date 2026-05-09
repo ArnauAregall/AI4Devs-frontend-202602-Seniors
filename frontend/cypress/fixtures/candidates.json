@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "applicationId": 101,
+    "fullName": "Alice Smith",
+    "currentInterviewStep": "CV Review",
+    "averageScore": 3.5
+  },
+  {
+    "id": 2,
+    "applicationId": 102,
+    "fullName": "Bob Jones",
+    "currentInterviewStep": "Technical Interview",
+    "averageScore": null
+  }
+]

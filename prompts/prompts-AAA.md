@@ -264,3 +264,50 @@ Confirm only the file paths — do not print plan content to the conversation.
 
 ---
 
+```markdown
+Frontend Developer Agent: /openspec-apply-change positions-kanban-board
+```
+
+---
+
+```markdown
+/openspec-explore The positions board is mocked and needs to be implemented with the corresponding hooks to fetch the data from the backend. Review all the frontend code that contains mocks and remove all of them so the code interacts with the backend.
+```
+
+---
+
+```markdown
+ /openspec-explore Produce a proposal to introduce component testing in the frontend sub-module, focus on lightweight and opensource technologies so we can run integration test at component level, just as Cypress Components or Playwright. Evaluate each of the solutions.
+```
+
+Agent came with follow-up questions before writing the proposal:
+
+```markdown
+Before I go further — a few things I'd want your input on:
+
+ 1. Is real DnD testing actually a priority? The optimistic update logic and rollback can be covered without dragging. If the team doesn't need visual/pointer-event tests, Option A 
+alone gets you 90% of the value for 20% of the effort.
+ 2. Is there a CI pipeline coming? Cypress CT in CI requires a headed browser or Xvfb. That changes the calculus for Options B and C.
+ 3. Is migrating off CRA (Option D) on the roadmap at all? The react-scripts dependency is a known tech debt. If a Vite migration is already planned, it changes what's worth 
+investing in today.
+ 4. What's the team's testing experience? Cypress has better docs and more React-specific examples than Playwright CT. If this is greenfield for the team, Cypress is friendlier.
+```
+
+My answers:
+
+```markdown
+Answers to your questions:
+
+- 1: The feature is specifically adding the DnD feature and we want to deliver it tested at all costs, even if the project is now empty in terms of testing o there's no "phase 2" for now.   
+- 2: For now let's scope it as local npm test passing for the implemented test strategy. 
+- 3: Do not contemplate migrations in this task - focus on what we have today but the most testable solution. 
+- 4: High testing experience with Cypress CT.
+
+Based on your final assessment, proceed creating the OpenSpec proposal.
+```
+
+---
+
+```markdown
+/openspec-apply-change  frontend-component-testing
+```

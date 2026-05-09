@@ -16,14 +16,14 @@ const KanbanBoard: React.FC = () => {
   const navigate = useNavigate();
   const positionId = Number(id);
 
-  const [positionName, setPositionName] = useState<string>('');
-  const [interviewSteps, setInterviewSteps] = useState<InterviewStep[]>([]);
-  const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [showToast, setShowToast] = useState<boolean>(false);
-  const [announcement, setAnnouncement] = useState<string>('');
+  const [positionName, setPositionName]       = useState<string>('');
+  const [interviewSteps, setInterviewSteps]   = useState<InterviewStep[]>([]);
+  const [candidates, setCandidates]           = useState<Candidate[]>([]);
+  const [loading, setLoading]                 = useState<boolean>(true);
+  const [error, setError]                     = useState<string | null>(null);
+  const [toastMessage, setToastMessage]       = useState<string | null>(null);
+  const [showToast, setShowToast]             = useState<boolean>(false);
+  const [announcement, setAnnouncement]       = useState<string>('');
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const announcementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
