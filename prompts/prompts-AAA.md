@@ -335,3 +335,41 @@ Based on your final assessment, proceed creating the OpenSpec proposal.
 ```markdown
 /openspec-archive-change  fix-candidate-stage-endpoint
 ```
+
+---
+
+## UI Review with Playwright MCP
+
+```markdown
+/ui-review
+```
+
+Output, together with screenshots in `docs/screenshots/`:
+
+```markdown
+Visual Verification Report — positions-kanban-board
+
+┌────────────────────────────┬─────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Step                       │ Result  │ Details                                                                                                               │
+├────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1 — Entry point            │ ✅ PASS │ /positions renders heading "Posiciones", 2 position cards visible                                                     │
+├────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 2 — API data match         │ ✅ PASS │ "Senior Full-Stack Engineer" and "Data Scientist" from API both rendered                                              │
+├────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 3 — Filter interaction     │ ✅ PASS │ Typing "Senior" in title filter narrows to 1 card; "Ver proceso" navigates to /positions/1/kanban                     │
+├────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 2b — Kanban content        │ ✅ PASS │ 3 columns: Initial Screening (0), Technical Interview (1), Manager Interview (2) — all 3 candidates from API rendered │
+├────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 4 — Mobile 375×812         │ ✅ PASS │ No horizontal overflow; columns stack vertically, all content visible                                                 │
+├────────────────────────────┼─────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 5 — Screenshot             │ ✅ PASS │ Saved to docs/screenshots/                                                                                            │
+└────────────────────────────┴─────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Screenshots saved:
+
+ - docs/screenshots/positions-kanban-board-desktop.png — 1280×800
+ - docs/screenshots/positions-kanban-board-mobile.png — 375×812
+
+The feature renders correctly end-to-end: real backend data flows through to the UI, the filter works, navigation to the kanban board functions, columns are ordered correctly
+(Initial Screening → Technical Interview → Manager Interview), candidate scores display (★ for scored, — for zero/null), and the mobile layout stacks columns without overflow
+```
