@@ -26,6 +26,7 @@ describe('Positions', () => {
     cy.mount(<AppWrapper />);
 
     cy.get('[role="status"]').should('be.visible');
+    cy.get('main').should('exist');
   });
 
   it('shows an error alert when the positions fetch fails', () => {
@@ -41,13 +42,16 @@ describe('Positions', () => {
 
     cy.mount(<AppWrapper />);
 
+    cy.get('h1').should('contain', 'Posiciones');
     cy.contains('Frontend Engineer').should('be.visible');
     cy.contains('Backend Engineer').should('be.visible');
 
-    cy.get('input[placeholder="Buscar por título"]').type('Front');
+    cy.get('input#title-filter').type('Front');
 
     cy.contains('Frontend Engineer').should('be.visible');
     cy.contains('Backend Engineer').should('not.exist');
+
+    cy.get('[aria-live="polite"]').should('contain', '1 posición encontrada');
   });
 
   it('navigates to the kanban board when "Ver proceso" is clicked', () => {
@@ -57,6 +61,7 @@ describe('Positions', () => {
 
     cy.mount(<AppWrapper />);
 
+    cy.get('h1').should('contain', 'Posiciones');
     cy.contains('Ver proceso').click();
 
     cy.contains('Kanban Board').should('be.visible');

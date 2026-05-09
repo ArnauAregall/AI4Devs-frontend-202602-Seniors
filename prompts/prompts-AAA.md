@@ -373,3 +373,172 @@ Screenshots saved:
 The feature renders correctly end-to-end: real backend data flows through to the UI, the filter works, navigation to the kanban board functions, columns are ordered correctly
 (Initial Screening → Technical Interview → Manager Interview), candidate scores display (★ for scored, — for zero/null), and the mobile layout stacks columns without overflow
 ```
+
+---
+
+## UI Accessibility Review with Playwright MCP
+
+```markdown
+/ui-a11y
+```
+
+Report:
+
+```markdown
+♿ WCAG 2.2 AA Accessibility Audit — feat/frontend-kanban-AAA
+
+Scope: Positions.tsx, KanbanBoard.tsx, KanbanColumn.tsx, CandidateCard.tsx Method: Static source analysis + Live DOM via Playwright (Chromium headless)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+✅ PASSED — What's working well
+
+┌──────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Check            │ Finding                                                                                                        │
+├──────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Kanban <h1>      │ <h1 className="h3"> correctly renders as H1 in DOM — position name as primary heading ✅                       │
+├──────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Column ARIA      │ Every KanbanColumn has role="region" + aria-label={step.name} ✅                                               │
+├──────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Card ARIA        │ All draggable cards have full aria-label e.g. "Jane Smith, score 4.0, currently in Technical Interview" ✅     │
+├──────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Keyboard DnD     │ @hello-pangea/dnd sets role="button" + tabIndex=0 on all drag handles ✅                                       │
+├──────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Live region      │ aria-live="polite" role="status" region present in DOM for drag announcements ✅                               │
+├──────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Skip link        │ <a href="#kanban-board" class="visually-hidden-focusable">Skip to Kanban board</a> present ✅                  │
+├──────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ DnD aria-live    │ @hello-pangea/dnd injects its own aria-live="assertive" region automatically ✅                                │
+├──────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Semantic buttons │ All interactive controls use <button> / <a> — no div onClick patterns ✅                                       │
+└──────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🔴 Critical (2)
+
+C1 — White text on bg-warning badge — /positions
+
+ - Element: <span class="badge bg-warning text-white">Abierto</span> (2 instances)
+ - Issue: White rgb(255,255,255) on Bootstrap yellow rgb(255,193,7) = ~1.07:1 contrast ratio — catastrophically fails WCAG
+  1.4.3 (minimum 4.5:1 for normal text).
+ - Fix: Remove text-white from the "Open/Abierto" badge in Positions.tsx. Bootstrap bg-warning with default dark text achieves ~4.5:1. Or replace with bg-success text-white (green, 
+~4.5:1) if the visual meaning is "active/open".
+
+ // Positions.tsx — STATUS_LABELS
+ Open: { label: 'Abierto', badge: 'bg-warning text-dark' },  // remove text-white
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🟠 Major (4)
+
+M1 — <h2> used as primary page heading — /positions
+
+ - Element: <h2 className="text-center mb-4">Posiciones</h2>
+ - Issue: Only heading on the page is an h2. Screen readers and WCAG
+  1.3.1 require a proper <h1> as the page's primary heading. The kanban page correctly uses <h1>.
+ - Fix: <h1 className="text-center mb-4 h2">Posiciones</h1> (use h2 as a CSS class to keep visual size).
+
+M2 — Filter inputs missing accessible labels — /positions
+
+ - Elements: <input placeholder="Buscar por título">, <select> (status filter)
+ - Issue: Neither input has an associated <label>, aria-label, or aria-labelledby. WCAG
+  1.3.1 and 4.1.2 require all form controls to have a programmatic label. Placeholder text alone is insufficient.
+ - Fix:
+
+ <Form.Label htmlFor="title-filter" className="visually-hidden">Buscar por título</Form.Label>
+ <Form.Control id="title-filter" … />
+ 
+ <Form.Label htmlFor="status-filter" className="visually-hidden">Filtrar por estado</Form.Label>
+ <Form.Control id="status-filter" as="select" … />
+
+M3 — No <main> landmark — /positions
+
+ - Element: <Container> (renders as <div>)
+ - Issue: No <main> landmark exists on the positions page. Screen reader users rely on landmark navigation (WCAG
+  1.3.6). All page content is inside generic <div> containers.
+ - Fix: In App.js, wrap each route's content in <main>, or add as="main" to the top-level <Container> in Positions.tsx:
+
+ <Container as="main" className="mt-5"> … </Container>
+
+M4 — No <main> landmark — /positions/:id/kanban
+
+ - Element: <Container id="kanban-board"> (renders as <div>)
+ - Issue: Same as M3 — no <main> landmark on the kanban page.
+ - Fix:
+
+ <Container as="main" id="kanban-board" className="mt-4"> … </Container>
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🟡 Minor (1)
+
+m1 — Filter result count not announced — /positions
+
+ - Element: Position card list
+ - Issue: When the user types in the title filter, the card list updates silently. Screen reader users get no feedback on how many results remain. WCAG
+  4.1.3 (Status Messages).
+ - Fix: Add a visually-hidden live region that updates when filtered.length changes:
+
+ <div aria-live="polite" className="visually-hidden">
+   {filtered.length} posición{filtered.length !== 1 ? 'es' : ''} encontrada{filtered.length !== 1 ? 's' : ''}
+ </div>
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Summary
+
+┌─────────────┬───────┬─────────────────────┐
+│ Severity    │ Count │ WCAG Criteria       │
+├─────────────┼───────┼─────────────────────┤
+│ 🔴 Critical │ 2     │ 1.4.3 Contrast      │
+├─────────────┼───────┼─────────────────────┤
+│ 🟠 Major    │ 4     │ 1.3.1, 1.3.6, 4.1.2 │
+├─────────────┼───────┼─────────────────────┤
+│ 🟡 Minor    │ 1     │ 4.1.3               │
+├─────────────┼───────┼─────────────────────┤
+│ ✅ Pass     │ 8     │ —                   │
+└─────────────┴───────┴─────────────────────┘
+
+The kanban-specific features (DnD, live regions, skip link, card labels, column regions) are well-implemented. The failures are concentrated in Positions.tsx and are all fixable with
+small, surgical changes.
+```
+
+## UI Accessibility fixes
+
+```markdown
+ /openspec-propose Propose a change to fix all the A11Y findings from the report
+```
+
+```markdown
+/openspec-apply-change fix-positions-a11y
+```
+
+Apply fixes report:
+
+```markdown
+ Merged & Deduplicated Findings — Sorted by Severity
+
+  ┌───────────┬───────────────────┬────────────────────────────────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────┐
+  │ Severity  │ Location          │ Finding                                                                        │ Suggestion                                                        │
+  ├───────────┼───────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+  │ Minor     │ Positions.tsx     │ aria-live text pluralises as "posiciónes" (accent retained). Spanish rule:     │ Replace with a ternary: `${filtered.length} ${filtered.length !== │
+  │           │ line 56           │ "posición" → "posiciones" (accent dropped). Screen readers may mispronounce.   │ 1 ? 'posiciones' : 'posición'} encontrada${filtered.length !== 1  │
+  │           │                   │                                                                                │ ? 's' : ''}`                                                      │
+  ├───────────┼───────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+  │ Minor     │ Positions.tsx     │ <Button variant="secondary">Editar</Button> has no onClick, no disabled, no    │ Either add disabled + aria-disabled="true" with a tooltip, or     │
+  │           │ line 132          │ href. Keyboard users will reach a button that produces no action — violates    │ wire up the route (onClick={() => navigate(...)})                 │
+  │           │                   │ WCAG 2.1 SC 2.1.1.                                                             │                                                                   │
+  ├───────────┼───────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────┤
+  │ Minor     │ KanbanBoard.tsx   │ Loading and error state <Container> lack as="main", so the page has no <main>  │ Add as="main" to both fallback containers, or extract a shared    │
+  │           │ lines 116–131     │ landmark during those states.                                                  │ wrapper.                                                          │
+  └───────────┴───────────────────┴────────────────────────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────┘
+
+  Summary: 0 Critical · 0 Major · 3 Minor
+
+  All previous Critical (badge contrast, <main> landmark on happy-path, missing form labels, <h2> heading) and Major findings from the prior audit are resolved ✅.
+```
+
+```markdown
+/openspec-archive-change fix-positions-a11y
+```

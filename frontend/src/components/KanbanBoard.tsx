@@ -146,7 +146,7 @@ const KanbanBoard: React.FC = () => {
         {announcement}
       </div>
 
-      <Container id="kanban-board" className="mt-4">
+      <Container as="main" id="kanban-board" className="mt-4">
         <Row className="mb-3 align-items-center">
           <div className="col">
             <h1 className="h3 mb-0">{positionName}</h1>

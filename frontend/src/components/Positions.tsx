@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { getPositions, Position } from '../services/positionService';
 
 const STATUS_LABELS: Record<string, { label: string; badge: string }> = {
-    Open: { label: 'Abierto', badge: 'bg-warning' },
+    Open: { label: 'Abierto', badge: 'bg-warning text-dark' },
     Filled: { label: 'Contratado', badge: 'bg-success' },
     Closed: { label: 'Cerrado', badge: 'bg-danger' },
     Draft: { label: 'Borrador', badge: 'bg-secondary' },
@@ -50,11 +50,18 @@ const Positions: React.FC = () => {
     });
 
     return (
-        <Container className="mt-5">
-            <h2 className="text-center mb-4">Posiciones</h2>
+        <Container as="main" className="mt-5">
+            <h1 className="text-center mb-4 h2">Posiciones</h1>
+            <div aria-live="polite" className="visually-hidden">
+                {filtered.length} posición{filtered.length !== 1 ? 'es' : ''} encontrada{filtered.length !== 1 ? 's' : ''}
+            </div>
             <Row className="mb-4">
                 <Col md={4}>
+                    <Form.Label htmlFor="title-filter" className="visually-hidden">
+                        Buscar por título
+                    </Form.Label>
                     <Form.Control
+                        id="title-filter"
                         type="text"
                         placeholder="Buscar por título"
                         value={titleFilter}
@@ -62,7 +69,11 @@ const Positions: React.FC = () => {
                     />
                 </Col>
                 <Col md={4}>
+                    <Form.Label htmlFor="status-filter" className="visually-hidden">
+                        Filtrar por estado
+                    </Form.Label>
                     <Form.Control
+                        id="status-filter"
                         as="select"
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
@@ -106,7 +117,7 @@ const Positions: React.FC = () => {
                                                 <strong>Deadline:</strong>{' '}
                                                 {formatDeadline(position.applicationDeadline)}
                                             </Card.Text>
-                                            <span className={`badge ${badge} text-white`}>
+                                            <span className={`badge ${badge}`}>
                                                 {label}
                                             </span>
                                             <div className="d-flex justify-content-between mt-3">
